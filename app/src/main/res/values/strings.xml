@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Reaper</string>
+    <string name="nav_label">Reaper nav</string>
+    <string name="nav_desc">Lets the launcher\'s own back, home and recents icons trigger the real system actions. The launcher does not read your screen.</string>
+</resources>
