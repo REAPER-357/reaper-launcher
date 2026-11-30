@@ -333,12 +333,13 @@ const MOCK=(()=>{
     torch:on=>{sys.torch=on},setBrightness:()=>{},canWrite:()=>true,requestWrite:()=>{},setVolume:()=>{},
     hasNotifAccess:()=>true,requestNotifAccess:t('NOTIFICATION ACCESS'),
     getNotifications:()=>JSON.stringify([{k:'1',app:'Messages',title:'Alex',text:'New message',t:Date.now()-120000},{k:'2',app:'Calendar',title:'Meeting',text:'14:00',t:Date.now()-1080000}]),
-    openNotification:t('OPEN NOTIFICATION'),clearNotifications:()=>{},setBars:()=>{},a11yOn:()=>false,openA11y:t('ACCESSIBILITY')
+    hasServices:()=>true,openNotification:t('OPEN NOTIFICATION'),clearNotifications:()=>{},setBars:()=>{},a11yOn:()=>false,openA11y:t('ACCESSIBILITY')
   };
 })();
 const REAL=!!window.Native;
 const N=window.Native||MOCK;
 const HOST=REAL?location.origin:'';
+const FULL=!!N.hasServices();
 
 /* ---------- saved state ---------- */
 const DEF={folders:{},favs:[],hidden:[],showHidden:false,icons:'neon',wall:'black',sysStatus:true,sysNav:false,navHid:false,statAlways:false,accent:'#00fff0',rainColor:'#00ff41',multi:false,seen:false};
@@ -432,7 +433,7 @@ swipe($('#drawer'),(dx,dy,t)=>{
 /* ---------- nav icons ---------- */
 $('#bBack').onclick=()=>{if(!back())N.nav('back')};
 $('#bHome').onclick=()=>{if(!back())N.nav('home')};
-$('#bRec').onclick=()=>{back();if(!N.nav('recents'))toast('> TURN ON REAL NAV IN DECK > ACCESS')};
+$('#bRec').onclick=()=>{back();if(!N.nav('recents'))toast(FULL?'> TURN ON REAL NAV IN DECK > ACCESS':"> LITE BUILD: USE THE PHONE'S OWN NAV BUTTONS")};
 document.addEventListener('keydown',e=>{
   if((e.target.id==='q'||e.target.id==='eq'||e.target.id==='mI')&&e.key!=='Escape')return;
   const k=e.key;
@@ -713,6 +714,9 @@ tick();setInterval(tick,1000);
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'NOW':m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
 function renderNotes(){
   const L=$('#nList');
+  if(!FULL){
+    L.innerHTML='<div class="nc"><small><span>LITE BUILD</span></small><p>Notifications are not in this build. Android and Play Protect block installs that can read notifications. Use the full build if your phone allows it.</p></div>';return;
+  }
   if(!N.hasNotifAccess()){
     L.innerHTML='<div class="nc" id="nAcc"><small><span>ACCESS OFF</span></small><p>Tap here to allow notification access. Android may ask you to allow restricted settings first (App info, three dots).</p></div>';
     $('#nAcc').onclick=()=>N.requestNotifAccess();return;
@@ -752,6 +756,7 @@ let lastTap=0;
 $('#rain').addEventListener('pointerup',()=>{const n=Date.now();if(n-lastTap<320){lastTap=0;closeCur()}else lastTap=n});
 
 /* ---------- start ---------- */
+if(!FULL){$('#oNotif').style.display='none';$('#oA11y').style.display='none'}
 applyLook();
 N.setBars(st.sysStatus,st.sysNav);
 loadApps();

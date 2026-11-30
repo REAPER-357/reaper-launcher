@@ -15,6 +15,18 @@ android {
         versionName = "0.1"
     }
 
+    flavorDimensions += "edition"
+    productFlavors {
+        create("lite") {
+            dimension = "edition"
+            versionNameSuffix = "-lite"
+        }
+        create("full") {
+            dimension = "edition"
+            versionNameSuffix = "-full"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

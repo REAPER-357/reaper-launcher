@@ -17,9 +17,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build debug APKs (lite + full)
+        run: gradle assembleLiteDebug assembleFullDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: reaper-launcher-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/*/debug/*.apk

@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -321,6 +322,15 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface
     fun setBars(hideStatus: Boolean, hideNav: Boolean) {
         a.setBars(hideStatus, hideNav)
+    }
+
+    /** True only in the FULL edition, which declares the notification + accessibility services. */
+    @JavascriptInterface
+    fun hasServices(): Boolean = try {
+        a.packageManager.getServiceInfo(ComponentName(a, NotifService::class.java), 0)
+        true
+    } catch (e: Exception) {
+        false
     }
 
     @JavascriptInterface
